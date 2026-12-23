@@ -2,6 +2,7 @@
 
 Lean 4 (`v4.36.0`) formalization of **Geoffrey Eisenbarth, John M. Davis and Ian Gravagne**, *Stability of simultaneously triangularizable switched systems on hybrid domains*, *Electronic Journal of Differential Equations* **2014** (2014), No. 63, pp. 1–19 ([journal page](https://ejde.math.txstate.edu/Volumes/2014/63/)), built on [`timescales-lean/TimeScales`](https://github.com/timescales-lean/TimeScales) and Mathlib.
 
+- **Revised version of the paper, with the corrections in blue:** [doi:10.5281/zenodo.25576334](https://doi.org/10.5281/zenodo.25576334)
 - **Summary of corrections:** [`notes/corrections.md`](notes/corrections.md)
 - **Interactive blueprint:** https://john-m-davis-baylor.github.io/switched-triangularizable-lean/blueprint/
 - **API documentation:** https://john-m-davis-baylor.github.io/switched-triangularizable-lean/docs/
