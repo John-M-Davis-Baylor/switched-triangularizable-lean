@@ -13,7 +13,11 @@ Lean names are in the namespace `SwitchedTri`. The Lean theorems prove the corre
 | Theorem 5.2, complete version | For finitely many matrices, assume that each $A_j$ is Hilger at a point $\tau_j$, with different points for different matrices. | Complete admissibility allows two matrices to need the same point. On $\{0\}\cup\{\frac1{10}+n\}$ the scalars $-15$ and $-16$ are Hilger at $t=0$ only. For uncountable compact families a complete signal can fail to exist, because the time scale can be countable. | `theorem_5_2_complete`, `counterexample_5_2_finite`, `counterexample_5_2_complete` |
 | Corollary 5.3 | Replace "$A_{i(t)}$ is Hilger" by $g(\lambda,\mu(t))\le-\varepsilon$ for all $t$ and all eigenvalues of $A_{i(t)}$. For finitely many matrices and graininesses the printed condition is enough. | On $\mathbb N_0$ take $A_k=\begin{pmatrix}-2+\delta_k&1\\0&-2+\delta_k\end{pmatrix}$ with $\delta_k=1/(k+2)^2$, their limit, and $i(k)=k$. The family is compact and every active matrix is Hilger, but there is an unbounded solution. | `corollary_5_3`, `corollary_5_3_finite`, `counterexample_5_3` |
 | Theorem 2.9 (2), as quoted | Add the hypothesis $\operatorname{spec}(A)\subset\mathcal S_{\mathbb C}(\mathbb T)$. | $A=0$ is uniformly regressive, and $x^\Delta=0$ is not exponentially stable. | `counterexample_2_9` |
+| Definition 2.7 and Theorem 2.9 (2) | In Theorem 2.9 (2) the constant $\gamma$ may depend on $t_0$. | Definition 2.7 asks for one $\gamma$ for all $t_0$. Take $\lambda=-5$ and longer and longer blocks of graininess $1$, separated by much longer blocks of graininess $\frac14$. Then $\lambda\in\mathcal S_{\mathbb C}(\mathbb T)$ is uniformly regressive, but solutions grow by $4^k$ over a block of length $k$. | not in Lean (quoted background) |
+| Definitions 2.7 and 3.2 | The estimate is for $t\ge t_0$. | For $t<t_0$ it would bound solutions backward in time. | `GUES` |
+| Theorem 4.2 | The matrix has to be Hermitian. | A nonsymmetric matrix can have positive leading principal minors without being positive definite. | `sylvester` |
 | Definition 2.5 and Lemma 2.6 | If a Hilger matrix has to be regressive, this is a separate condition. The results here do not need it. | $\lambda=-1/\mu$ satisfies $g(\lambda,\mu)<0$. | `center_mem_hilgerCircle` |
+| Definition 4.4 | $M$ is invertible and may be complex. | Needed for $M^{-1}$ and for Example 4.12. | `SimTri` |
 | Definition 4.7 | Allow complex eigenvectors. | With real eigenvectors only matrices with real spectrum qualify, which excludes Example 4.12. Over $\mathbb C$ the converse of Theorem 4.8 also holds. | `MutuallyDeflatable`, `theorem_4_8`, `mutuallyDeflatable_of_simTriU` |
 | The matrix $P=U^*DU$ | If $U$ is not real, take the real part of $U^*DU$. | $U^*DU$ can have nonreal entries. On real vectors both matrices give the same form. | `lyapP`, `quad_lyapP_complex` |
 | Definition 5.5 | $i(\sigma^n(t_0))$ is the *first letter* of $\tilde\sigma^n(\mathcal O)$, for the starting point $t_0$. | The right side as printed is a sequence, not a letter. | `Associated` |
@@ -32,6 +36,8 @@ Lean names are in the namespace `SwitchedTri`. The Lean theorems prove the corre
 | Theorem 5.7 | Choose one $m_j>0$ for each matrix with $\operatorname{spec}(A_j)\subset\mathcal H_{m_j}$. Any steps between a positive constant and $m_{s_k}$ work. The lower bound keeps the set closed and unbounded. | `theorem_5_7` |
 
 In Theorems 4.3, 4.9 and Corollary 5.3 the counterexamples exclude a *constant* $P$, which is what the paper constructs. They also exclude exponential stability, except `counterexample_5_2_finite`, which is about the Hilger condition and constant $P$ only.
+
+A short way to state the first correction is to put $\mu_{\max}:=\sup\mu(t)$, attained or not, and to call a constant matrix Hilger if its spectrum lies in $\mathcal H_{\min}=\mathcal H_{\mu_{\max}}$. Then Theorems 4.3 and 4.9 and Corollary 4.10 hold as printed.
 
 ## Smaller points
 
