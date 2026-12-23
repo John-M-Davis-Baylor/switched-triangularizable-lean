@@ -67,3 +67,13 @@ SwitchedTri.Example54.A2_not_stable
 SwitchedTri.grid
 SwitchedTri.Associated
 SwitchedTri.theorem_5_7
+SwitchedTri.growth
+SwitchedTri.tendsto_growth
+SwitchedTri.SC
+SwitchedTri.UniformlyRegressive
+SwitchedTri.mu_le_of_posRegressive
+SwitchedTri.row_bound
+SwitchedTri.theorem_2_9_2
+SwitchedTri.counterexample_sylvester
+SwitchedTri.counterexample_backward
+SwitchedTri.counterexample_2_9_uniform

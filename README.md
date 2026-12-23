@@ -19,14 +19,15 @@ Names are in the namespace `SwitchedTri`. The names in the rows for Examples 4.1
 | --- | --- | --- |
 | Definition 2.2, Definition 5.6 | `hilgerCircle`, `hilgerCircle_anti` | `Hilger` |
 | Definition 2.5, Lemma 2.6 | `lemma_2_6`, `mem_hilgerCircle_iff`; smallest Hilger circle: `hilger_iff_min`; regressivity is not implied: `center_mem_hilgerCircle` | `Hilger` |
-| Theorem 2.9 (2), as quoted | false as printed: `counterexample_2_9` | `Counterexamples` |
+| Definition 2.3 (uniformly regressive), Definition 2.8 (the set $\mathcal S_{\mathbb C}(\mathbb T)$) | `UniformlyRegressive`, `SC`, `growth`, `tendsto_growth` | `Region` |
+| Theorem 2.9 (2) | `theorem_2_9_2`; as printed: `counterexample_2_9`; with one $\gamma$ for all $t_0$: `counterexample_2_9_uniform`; bounded graininess: `mu_le_of_posRegressive` | `Region`, `Counterexamples`, `MoreCounterexamples` |
 | Definition 3.1 | `IsSol`, `arbitrary`, `signal`, `IsComplete` | `Lyapunov` |
-| Definition 2.7, Definition 3.2 | `GUES` | `Lyapunov` |
+| Definition 2.7, Definition 3.2 | `GUES`; without $t\ge t_0$: `counterexample_backward` | `Lyapunov`, `MoreCounterexamples` |
 | Definition 3.3, equations (3.3)–(3.6) | `IsQLF`, `quad_deriv`, `lyapMatrix`, `LTa` | `Lyapunov` |
 | A Lyapunov function gives stability | `quad_antitone`, `gues_of_uniform` | `Lyapunov` |
 | Lemma 3.4 | `lemma_3_4`; the printed proof: `counterexample_proof_3_4` | `Lyapunov`, `Counterexamples` |
 | Theorem 4.1 (Schur) | `schur` | `Triangular` |
-| Theorem 4.2 (Sylvester) | `sylvester` | `Minors` |
+| Theorem 4.2 (Sylvester) | `sylvester`; for a matrix that is not Hermitian: `counterexample_sylvester` | `Minors`, `MoreCounterexamples` |
 | Theorem 4.3 | `theorem_4_3`; maximum not attained: `counterexample_4_3` | `Arbitrary`, `Counterexamples` |
 | Proof of Theorem 4.3, equation (4.1) | `neg_LTa_apply`, `J`, `det_neg_LTa`, `det_pos_iff_J`, `posDef_step`, `exists_diag_minors` | `Minors` |
 | Definition 4.4, Lemma 4.5 | `SimTri`, `SimTriU`, `lemma_4_5` | `Triangular` |
@@ -45,7 +46,7 @@ Names are in the namespace `SwitchedTri`. The names in the rows for Examples 4.1
 | Theorem 5.7 | `theorem_5_7`; the time scale: `grid` | `Constrained`, `Grid` |
 | Figure 3 | `solvable_of_commute`, `simTriU_of_solvable`, `simUnitDiag_of_commute_normal`, `SimUnitDiag.simDiag`, `SimDiag.simTri`, `SimDiag.commute` | `Classes` |
 
-Not formalized: the region of exponential stability $\mathcal S(\mathbb T)$ (Definition 2.8) and Theorem 2.9 (1), which are quoted background and are not used in the proofs; the implication "pairwise commuting and diagonalizable implies simultaneously diagonalizable" and the nilpotent class in Figure 3, both quoted; and the approximate spectra listed at the end of Examples 4.12 and 5.4. Lean proves the definiteness that those spectra are meant to show.
+Not formalized: the set $\mathcal S_{\mathbb R}(\mathbb T)$ in Definition 2.8 and Theorem 2.9 (1), which are quoted background and are not used in the proofs; the implication "pairwise commuting and diagonalizable implies simultaneously diagonalizable" and the nilpotent class in Figure 3, both quoted; and the approximate spectra listed at the end of Examples 4.12 and 5.4. Lean proves the definiteness that those spectra are meant to show.
 
 ## Build & Verification
 

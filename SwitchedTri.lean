@@ -16,5 +16,7 @@ public import SwitchedTri.Grid
 public import SwitchedTri.Hilger
 public import SwitchedTri.Lyapunov
 public import SwitchedTri.Minors
+public import SwitchedTri.MoreCounterexamples
+public import SwitchedTri.Region
 public import SwitchedTri.Small
 public import SwitchedTri.Triangular

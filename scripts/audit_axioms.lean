@@ -99,3 +99,15 @@ import SwitchedTri
 #print axioms SwitchedTri.SimDiag.simTri
 #print axioms SwitchedTri.SimDiag.commute
 #print axioms SwitchedTri.quad_lyapP_complex
+#print axioms SwitchedTri.growth
+#print axioms SwitchedTri.tendsto_growth
+#print axioms SwitchedTri.SC
+#print axioms SwitchedTri.UniformlyRegressive
+#print axioms SwitchedTri.mu_le_of_posRegressive
+#print axioms SwitchedTri.row_bound
+#print axioms SwitchedTri.theorem_2_9_2
+#print axioms SwitchedTri.counterexample_sylvester
+#print axioms SwitchedTri.counterexample_backward
+#print axioms SwitchedTri.counterexample_2_9_uniform
+#print axioms SwitchedTri.exists_decay
+#print axioms SwitchedTri.exp_le_deltaExpReal
