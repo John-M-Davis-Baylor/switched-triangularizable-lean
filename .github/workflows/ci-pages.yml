@@ -4,7 +4,6 @@ on:
   push:
     branches: [main, master]
   pull_request:
-  workflow_dispatch:
 
 permissions:
   contents: read
@@ -92,7 +91,7 @@ jobs:
           HTML
 
       - name: Free disk space and add swap for doc-gen4
-        if: github.event_name != 'pull_request' && !github.event.repository.private
+        if: github.event_name != 'pull_request'
         run: |
           docker system prune -af || true
           df -h
@@ -122,7 +121,7 @@ jobs:
           free -h
 
       - name: Build doc-gen4 API documentation
-        if: github.event_name != 'pull_request' && !github.event.repository.private
+        if: github.event_name != 'pull_request'
         uses: leanprover-community/docgen-action@main
         with:
           api-docs: true
@@ -132,17 +131,17 @@ jobs:
           homepage: _site
 
       - name: Configure GitHub Pages
-        if: github.event_name != 'pull_request' && !github.event.repository.private
+        if: github.event_name != 'pull_request'
         uses: actions/configure-pages@v5
 
       - name: Upload Pages artifact
-        if: github.event_name != 'pull_request' && !github.event.repository.private
+        if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
         with:
           path: _site
 
   deploy:
-    if: github.event_name != 'pull_request' && !github.event.repository.private
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     environment:
