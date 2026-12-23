@@ -1,0 +1,228 @@
+/-
+Copyright (c) 2026 John M. Davis. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: John M. Davis
+-/
+module
+
+public import SwitchedTri.Triangular
+public import Mathlib.Algebra.Lie.LieTheorem
+public import Mathlib.Algebra.Lie.Matrix
+public import Mathlib.LinearAlgebra.Matrix.IsDiag
+
+/-!
+# Classes of simultaneously triangularizable matrices (Corollaries 4.10–4.11, Figure 3)
+
+* `simTriU_of_solvable`: matrices whose generated real Lie algebra is solvable are simultaneously
+  triangularizable (Lie's theorem over `ℂ`).
+* `simTriU_of_commute`: pairwise commuting matrices, whose generated Lie algebra is abelian.
+* The inclusions of Figure 3 between simultaneously (unitarily) diagonalizable, pairwise
+  commuting, normal and simultaneously triangularizable families.
+-/
+
+@[expose] public section
+open Matrix TensorProduct
+
+namespace SwitchedTri
+
+attribute [local instance 100] LieRing.ofAssociativeRing
+
+variable {ι : Type*} {n : ℕ}
+
+theorem S1_mul {R : Type*} [CommRing R] (X : Matrix (Fin (n + 1)) (Fin (n + 1)) R)
+    {Y : Matrix (Fin (n + 1)) (Fin (n + 1)) R} (hX : ∀ i : Fin n, X i.succ 0 = 0) :
+    S1 (X * Y) = S1 X * S1 Y := by
+  ext i j
+  simp [S1, Matrix.mul_apply, Fin.sum_univ_succ, hX]
+
+/-- **Lie's theorem** in matrix form: a matrix representation of a solvable complex Lie algebra
+is triangularized by one unitary matrix. -/
+theorem lie_triangular {L : Type*} [LieRing L] [LieAlgebra ℂ L] [LieAlgebra.IsSolvable L] :
+    ∀ {n : ℕ} (ρ : L →ₗ⁅ℂ⁆ Matrix (Fin n) (Fin n) ℂ), SimTriU fun x ↦ ρ x
+  | 0, _ => ⟨1, one_mem _, fun _ i ↦ i.elim0⟩
+  | n + 1, ρ => by
+    let _ : LieRingModule L (Fin (n + 1) → ℂ) := LieRingModule.compLieHom _ ρ
+    have : LieModule ℂ L (Fin (n + 1) → ℂ) := LieModule.compLieHom _ ρ
+    obtain ⟨χ, hχ⟩ :=
+      LieModule.exists_nontrivial_weightSpace_of_isSolvable ℂ L (Fin (n + 1) → ℂ)
+    obtain ⟨⟨v, hv⟩, hv0⟩ := exists_ne (0 : LieModule.weightSpace (Fin (n + 1) → ℂ) χ)
+    have hv0' : v ≠ 0 := fun h ↦ hv0 (Subtype.ext h)
+    rw [LieModule.mem_weightSpace] at hv
+    have hvx : ∀ x, ρ x *ᵥ v = χ x • v := hv
+    obtain ⟨U, hU, c, -, hUv⟩ := exists_unitary_col hv0'
+    have hcol : ∀ x, ρ x *ᵥ (fun k ↦ U k 0) = χ x • fun k ↦ U k 0 := fun x ↦ by
+      rw [hUv, Matrix.mulVec_smul, hvx, smul_comm]
+    have hU1 : U * star U = 1 := (Matrix.mem_unitaryGroup_iff).mp hU
+    have hmul : ∀ x y, S1 (star U * (ρ x * ρ y) * U) =
+        S1 (star U * ρ x * U) * S1 (star U * ρ y * U) := fun x y ↦ by
+      rw [← S1_mul _ (conj_col hU (hcol x)).2]
+      congr 1
+      simp only [Matrix.mul_assoc]
+      rw [← Matrix.mul_assoc U (star U), hU1, Matrix.one_mul]
+    let ρ' : L →ₗ⁅ℂ⁆ Matrix (Fin n) (Fin n) ℂ :=
+      { toFun := fun x ↦ S1 (star U * ρ x * U)
+        map_add' := fun x y ↦ by
+          rw [map_add, Matrix.mul_add, Matrix.add_mul]; rfl
+        map_smul' := fun a x ↦ by
+          rw [map_smul, Matrix.mul_smul, Matrix.smul_mul]; rfl
+        map_lie' := fun {x y} ↦ by
+          rw [LieHom.map_lie, Ring.lie_def, Ring.lie_def, Matrix.mul_sub, Matrix.sub_mul,
+            ← hmul, ← hmul]; rfl }
+    exact simTriU_step hU (fun x ↦ ⟨χ x, hcol x⟩) (lie_triangular ρ')
+
+/-- The complexification of a real matrix as a real-linear map. -/
+def cxLin (n : ℕ) : Matrix (Fin n) (Fin n) ℝ →ₗ[ℝ] Matrix (Fin n) (Fin n) ℂ where
+  toFun := cx
+  map_add' A B := by ext; simp [cx]
+  map_smul' c A := by ext; simp [cx]
+
+theorem cx_mul {l m n : Type*} [Fintype m] (A : Matrix l m ℝ) (B : Matrix m n ℝ) :
+    cx (A * B) = cx A * cx B := by
+  ext; simp [cx, Matrix.mul_apply]
+
+/-- A subalgebra of real matrices, extended to complex scalars, acts by complex matrices. -/
+noncomputable def cxRep (L : LieSubalgebra ℝ (Matrix (Fin n) (Fin n) ℝ)) :
+    ℂ ⊗[ℝ] L →ₗ⁅ℂ⁆ Matrix (Fin n) (Fin n) ℂ :=
+  { LinearMap.liftBaseChange ℂ (cxLin n ∘ₗ L.toSubmodule.subtype) with
+    map_lie' := fun {x y} ↦ by
+      change LinearMap.liftBaseChange ℂ _ ⁅x, y⁆ =
+        ⁅LinearMap.liftBaseChange ℂ _ x, LinearMap.liftBaseChange ℂ _ y⁆
+      induction x with
+      | add a b ha hb => rw [add_lie, map_add, map_add, add_lie, ha, hb]
+      | tmul a X =>
+        induction y with
+        | add c d hc hd => rw [lie_add, map_add, map_add, lie_add, hc, hd]
+        | tmul b Y =>
+          rw [LieAlgebra.ExtendScalars.bracket_tmul]
+          simp only [LinearMap.liftBaseChange_tmul, LinearMap.comp_apply]
+          have e : cxLin n (L.toSubmodule.subtype ⁅X, Y⁆) =
+              cx (X : Matrix (Fin n) (Fin n) ℝ) * cx (Y : Matrix (Fin n) (Fin n) ℝ) -
+              cx (Y : Matrix (Fin n) (Fin n) ℝ) * cx (X : Matrix (Fin n) (Fin n) ℝ) := by
+            rw [← cx_mul, ← cx_mul]
+            exact map_sub (cxLin n) _ _
+          rw [e, Ring.lie_def]
+          change (a * b) • _ = (a • cx _) * (b • cx _) - (b • cx _) * (a • cx _)
+          rw [Matrix.smul_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul,
+            smul_smul, mul_comm b a, smul_sub]
+          rfl }
+
+/-- If the Lie algebra generated by real matrices is solvable, they are simultaneously
+triangularizable (the use of Lie's theorem before Corollary 4.11). -/
+theorem simTriU_of_solvable {A : ι → Matrix (Fin n) (Fin n) ℝ}
+    (h : LieAlgebra.IsSolvable (LieSubalgebra.lieSpan ℝ (Matrix (Fin n) (Fin n) ℝ)
+      (Set.range A))) : SimTriU fun i ↦ cx (A i) := by
+  set L := LieSubalgebra.lieSpan ℝ (Matrix (Fin n) (Fin n) ℝ) (Set.range A)
+  obtain ⟨U, hU, hUt⟩ := lie_triangular (cxRep L)
+  refine ⟨U, hU, fun i ↦ ?_⟩
+  have := hUt (1 ⊗ₜ ⟨A i, LieSubalgebra.subset_lieSpan ⟨i, rfl⟩⟩)
+  have e : cxRep L (1 ⊗ₜ ⟨A i, LieSubalgebra.subset_lieSpan ⟨i, rfl⟩⟩) = cx (A i) := by
+    change LinearMap.liftBaseChange ℂ _ _ = _
+    rw [LinearMap.liftBaseChange_tmul, one_smul]; rfl
+  change (U * cxRep L _ * star U).IsUpperTriangular at this
+  rwa [e] at this
+
+/-- The Lie algebra generated by pairwise commuting matrices is abelian. -/
+theorem lieSpan_abelian_of_commute {A : ι → Matrix (Fin n) (Fin n) ℝ}
+    (h : ∀ i j, A i * A j = A j * A i) :
+    IsLieAbelian (LieSubalgebra.lieSpan ℝ (Matrix (Fin n) (Fin n) ℝ) (Set.range A)) := by
+  rw [LieSubalgebra.isLieAbelian_lieSpan_iff]
+  rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩
+  rw [Ring.lie_def, h, sub_self]
+
+/-- Pairwise commuting real matrices generate a nilpotent, hence solvable, Lie algebra. -/
+theorem solvable_of_commute {A : ι → Matrix (Fin n) (Fin n) ℝ}
+    (h : ∀ i j, A i * A j = A j * A i) :
+    LieRing.IsNilpotent (LieSubalgebra.lieSpan ℝ (Matrix (Fin n) (Fin n) ℝ) (Set.range A)) ∧
+      LieAlgebra.IsSolvable (LieSubalgebra.lieSpan ℝ (Matrix (Fin n) (Fin n) ℝ)
+        (Set.range A)) := by
+  have := lieSpan_abelian_of_commute h
+  exact ⟨inferInstance, inferInstance⟩
+
+/-- Pairwise commuting real matrices are simultaneously triangularizable. -/
+theorem simTriU_of_commute {A : ι → Matrix (Fin n) (Fin n) ℝ}
+    (h : ∀ i j, A i * A j = A j * A i) : SimTriU fun i ↦ cx (A i) :=
+  simTriU_of_solvable (solvable_of_commute h).2
+
+/-! ### Figure 3 -/
+
+/-- Simultaneously diagonalizable families. -/
+def SimDiag (A : ι → Matrix (Fin n) (Fin n) ℂ) : Prop :=
+  ∃ M : Matrix (Fin n) (Fin n) ℂ, IsUnit M ∧ ∀ i, (M * A i * M⁻¹).IsDiag
+
+/-- Simultaneously unitarily diagonalizable families. -/
+def SimUnitDiag (A : ι → Matrix (Fin n) (Fin n) ℂ) : Prop :=
+  ∃ U ∈ unitaryGroup (Fin n) ℂ, ∀ i, (U * A i * star U).IsDiag
+
+theorem SimUnitDiag.simDiag {A : ι → Matrix (Fin n) (Fin n) ℂ} (h : SimUnitDiag A) :
+    SimDiag A := by
+  obtain ⟨U, hU, hA⟩ := h
+  have h1 : U * star U = 1 := (Matrix.mem_unitaryGroup_iff).mp hU
+  refine ⟨U, IsUnit.of_mul_eq_one _ h1, fun i ↦ ?_⟩
+  rw [Matrix.inv_eq_right_inv h1]
+  exact hA i
+
+theorem SimDiag.simTri {A : ι → Matrix (Fin n) (Fin n) ℂ} (h : SimDiag A) : SimTri A := by
+  obtain ⟨M, hM, hA⟩ := h
+  exact ⟨M, hM, fun i a b hab ↦ hA i (ne_of_gt hab)⟩
+
+/-- Simultaneously diagonalizable matrices commute. -/
+theorem SimDiag.commute {A : ι → Matrix (Fin n) (Fin n) ℂ} (h : SimDiag A) (i j : ι) :
+    A i * A j = A j * A i := by
+  obtain ⟨M, hM, hA⟩ := h
+  have hd : IsUnit M.det := (Matrix.isUnit_iff_isUnit_det M).mp hM
+  have key : ∀ i j, M * (A i * A j) * M⁻¹ = (M * A i * M⁻¹) * (M * A j * M⁻¹) := fun i j ↦ by
+    simp only [Matrix.mul_assoc]
+    rw [← Matrix.mul_assoc M⁻¹ M, Matrix.nonsing_inv_mul _ hd, Matrix.one_mul]
+  have hc : M * (A i * A j) * M⁻¹ = M * (A j * A i) * M⁻¹ := by
+    rw [key, key, ← (hA i).diagonal_diag, ← (hA j).diagonal_diag, diagonal_mul_diagonal,
+      diagonal_mul_diagonal]
+    simp only [mul_comm]
+  have := congrArg (fun X ↦ M⁻¹ * X * M) hc
+  simpa [Matrix.mul_assoc, Matrix.nonsing_inv_mul _ hd, Matrix.nonsing_inv_mul_cancel_left _ _ hd]
+    using this
+
+/-- A normal upper triangular matrix is diagonal. -/
+theorem isDiag_of_normal {T : Matrix (Fin n) (Fin n) ℂ} (hT : T.IsUpperTriangular)
+    (hn : T * star T = star T * T) : T.IsDiag := by
+  have row : ∀ k : ℕ, ∀ i j : Fin n, (i : ℕ) = k → i < j → T i j = 0 := by
+    intro k
+    induction k using Nat.strong_induction_on with
+    | _ k ih =>
+      intro i j hik hij
+      have h := congrFun (congrFun hn i) i
+      simp only [Matrix.mul_apply, Matrix.star_apply, RCLike.star_def] at h
+      have hr : ∑ l, T l i * (starRingEnd ℂ) (T l i) = T i i * (starRingEnd ℂ) (T i i) := by
+        refine Finset.sum_eq_single_of_mem i (Finset.mem_univ i) fun l _ hl ↦ ?_
+        rcases lt_or_gt_of_ne hl with hlt | hlt
+        · rw [ih l (hik ▸ hlt) l i rfl hlt, zero_mul]
+        · rw [hT hlt, zero_mul]
+      have h' : ∑ l, (‖T i l‖ ^ 2 : ℝ) = ‖T i i‖ ^ 2 := by
+        have e : ∀ z : ℂ, z * (starRingEnd ℂ) z = ((‖z‖ ^ 2 : ℝ) : ℂ) := fun z ↦ by
+          rw [Complex.mul_conj, Complex.normSq_eq_norm_sq]
+        have h2 := h.trans ((Finset.sum_congr rfl fun l _ ↦ mul_comm _ _).trans hr)
+        simp only [e] at h2
+        exact_mod_cast h2
+      rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i)] at h'
+      have h0 : ∑ l ∈ Finset.univ.erase i, (‖T i l‖ ^ 2 : ℝ) = 0 := by linarith
+      have := (Finset.sum_eq_zero_iff_of_nonneg fun l _ ↦ by positivity).mp h0 j
+        (Finset.mem_erase.mpr ⟨hij.ne', Finset.mem_univ j⟩)
+      simpa using this
+  intro i j hij
+  rcases lt_or_gt_of_ne hij with h | h
+  · exact row i i j rfl h
+  · exact hT h
+
+/-- Pairwise commuting normal matrices are simultaneously unitarily diagonalizable. -/
+theorem simUnitDiag_of_commute_normal {A : ι → Matrix (Fin n) (Fin n) ℂ} (h : SimTriU A)
+    (hn : ∀ i, A i * star (A i) = star (A i) * A i) : SimUnitDiag A := by
+  obtain ⟨U, hU, hA⟩ := h
+  have h1 : star U * U = 1 := (Matrix.mem_unitaryGroup_iff').mp hU
+  refine ⟨U, hU, fun i ↦ isDiag_of_normal (hA i) ?_⟩
+  have e : star (U * A i * star U) = U * star (A i) * star U := by
+    simp only [star_mul, star_star, Matrix.mul_assoc]
+  have key : ∀ X Y, (U * X * star U) * (U * Y * star U) = U * (X * Y) * star U := fun X Y ↦ by
+    simp only [Matrix.mul_assoc]
+    rw [← Matrix.mul_assoc (star U) U, h1, Matrix.one_mul]
+  rw [e, key, key, hn]
+
+end SwitchedTri
